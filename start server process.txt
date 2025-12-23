@@ -1,0 +1,12 @@
+🟢 Option 1 – Run the end-to-end verification test
+
+You’ll see the full flow (upload → background job → DB save → trend data).
+
+# 1️⃣ Activate environment variables
+$env:SENTINELHUB_CLIENT_ID = "0652b5dc-84cd-4cb3-a975-a65f45c12e43"
+$env:SENTINELHUB_CLIENT_SECRET = "cGA6Qv38WSDqpvFSEhKEHuhE17Dyuwrp"
+$env:REAL_NDVI = "1"
+$env:REAL_SOIL = "1"
+
+# 2️⃣ Start the server
+python -m uvicorn app:app --reload

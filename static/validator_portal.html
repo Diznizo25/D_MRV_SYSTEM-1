@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validator Portal - DMRV</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""/>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <!-- Robust Leaflet fallback loader (tries multiple CDNs if the first fails) -->
+    <script>
+        (function() {
+            const cdns = [
+                { js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' },
+                { js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css' },
+                { js: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js', css: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css' }
+            ];
+            window.ensureLeaflet = function(cb) {
+                if (window.L && L.map) { cb && cb(); return; }
+                let idx = 0;
+                function tryNext() {
+                    if (window.L && L.map) { cb && cb(); return; }
+                    if (idx >= cdns.length) { console.warn('Leaflet failed to load from all CDNs'); cb && cb(); return; }
+                    const { js, css } = cdns[idx++];
+                    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = css; document.head.appendChild(link);
+                    const s = document.createElement('script'); s.src = js; s.async = true; s.onload = () => setTimeout(() => cb && cb(), 0); s.onerror = tryNext; document.head.appendChild(s);
+                }
+                tryNext();
+            }
+        })();
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        
+        .alert.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+        
+        .submissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .submission-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+        
+        .submission-card:hover {
+            border-color: #f5576c;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .submission-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .submission-info {
+            margin-bottom: 15px;
+        }
+        
+        .submission-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        .submission-info strong {
+            color: #333;
+        }
+        
+        .video-preview {
+            width: 100%;
+            height: 200px;
+            background: #000;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .video-preview video {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-approve:hover {
+            background: #218838;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-reject:hover {
+            background: #c82333;
+        }
+        
+        .btn-analyze {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>✓ Validator Portal</h1>
+        <div class="user-info">
+            <span id="username"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="alert" class="alert"></div>
+        
+        <div class="card">
+            <h2>Pending Validations (<span id="pending-count">0</span>)</h2>
+            <div id="pending-submissions" class="submissions-grid">
+                <p>Loading...</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Validated Submissions</h2>
+            <div id="validated-submissions" class="submissions-grid">
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const role = localStorage.getItem('role');
+        
+        if (!token || (role !== 'validator' && role !== 'admin')) {
+            window.location.href = '/static/login.html';
+        }
+        
+        document.getElementById('username').textContent = username;
+        
+        // Initialize map for submission with marker and optional bounding box
+        function initSubmissionMap(mapId, lat, lon, bbox = null) {
+            if (!window.L || !L.map) { return ensureLeaflet(() => initSubmissionMap(mapId, lat, lon, bbox)); }
+            try {
+                let clat = parseFloat(lat), clon = parseFloat(lon);
+                // If area bbox exists, prefer its center as canonical farm center
+                if (bbox && Array.isArray(bbox) && bbox.length === 4) {
+                    const minLon = bbox[0], minLat = bbox[1], maxLon = bbox[2], maxLat = bbox[3];
+                    clat = (minLat + maxLat) / 2.0;
+                    clon = (minLon + maxLon) / 2.0;
+                }
+                const map = L.map(mapId).setView([clat, clon], 15);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19
+                }).addTo(map);
+                
+                // Add marker at chosen center
+                const marker = L.marker([clat, clon]).addTo(map)
+                    .bindPopup(`📍 Farm Center<br>Lat: ${clat.toFixed(6)}<br>Lon: ${clon.toFixed(6)}`)
+                    .openPopup();
+                
+                // Handle bounding box if provided
+                if (bbox && Array.isArray(bbox) && bbox.length === 4) {
+                    try {
+                        const bounds = [[bbox[1], bbox[0]], [bbox[3], bbox[2]]];
+                        
+                        // Calculate area in hectares
+                        const latDiff = Math.abs(bbox[3] - bbox[1]);
+                        const lonDiff = Math.abs(bbox[2] - bbox[0]);
+                        const sideMetersLat = latDiff * 111320;
+                        const sideMetersLon = lonDiff * 111320 * Math.cos(clat * Math.PI / 180);
+                        const areaSqMeters = sideMetersLat * sideMetersLon;
+                        const areaHectares = (areaSqMeters / 10000).toFixed(2);
+                        
+                        // Add bbox rectangle
+                        const bboxRect = L.rectangle(bounds, {
+                            color: '#3388ff',
+                            fillColor: '#3388ff',
+                            fillOpacity: 0.2,
+                            weight: 2
+                        }).addTo(map);
+                        
+                        bboxRect.bindPopup(`🟦 Analysis Area<br>${areaHectares} hectares<br>(~${Math.round(Math.sqrt(areaSqMeters))}m × ${Math.round(Math.sqrt(areaSqMeters))}m)`);
+                        
+                        // Fit map to show bbox
+                        map.fitBounds(bounds, { padding: [30, 30] });
+                    } catch (e) {
+                        console.error('Error rendering bbox:', e);
+                    }
+                }
+                
+                // Force map to refresh/render properly
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 200);
+            } catch (error) {
+                console.error('Error initializing map:', error);
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert ' + type;
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/static/login.html';
+        }
+        
+        // Load pending submissions
+        async function loadPendingSubmissions() {
+            try {
+                const response = await fetch('/validator/submissions', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('pending-count').textContent = data.count;
+                    displayPendingSubmissions(data.submissions);
+                } else {
+                    document.getElementById('pending-submissions').innerHTML = '<p class="empty-state">Error loading submissions</p>';
+                }
+            } catch (error) {
+                document.getElementById('pending-submissions').innerHTML = '<p class="empty-state">Error: ' + error.message + '</p>';
+            }
+        }
+        
+        function displayPendingSubmissions(submissions) {
+            const container = document.getElementById('pending-submissions');
+            
+            if (!submissions || submissions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>✓ All clear!</h3><p>No pending submissions</p></div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            submissions.forEach(sub => {
+                const card = document.createElement('div');
+                card.className = 'submission-card';
+                card.innerHTML = `
+                    <h3>Submission #${sub.id}</h3>
+                    <div class="submission-info">
+                        <p><strong>Farmer:</strong> ${sub.farmer_id}</p>
+                        <p><strong>Job ID:</strong> ${sub.job_id}</p>
+                        <p><strong>Location:</strong> ${sub.latitude?.toFixed(4)}, ${sub.longitude?.toFixed(4)}</p>
+                        ${sub.area_hectares ? `<p><strong>Area:</strong> ${sub.area_hectares} hectares</p>` : ''}
+                        <p><strong>Submitted:</strong> ${new Date(sub.timestamp).toLocaleString()}</p>
+                        <p><strong>Status:</strong> <span class="status-badge">${sub.status}</span></p>
+                    </div>
+                    <div style="margin: 15px 0;">
+                        <div id="map-pending-${sub.id}" style="height: 250px; width: 100%; border-radius: 8px; border: 2px solid #e0e0e0; margin-bottom: 10px;"></div>
+                        <div style="font-size: 12px; color: #666; text-align: center;">
+                            📍 ${sub.latitude?.toFixed(6)}, ${sub.longitude?.toFixed(6)}
+                            ${sub.area_hectares ? ` | 🟦 ${sub.area_hectares} ha area` : ''}
+                        </div>
+                    </div>
+                    <div class="video-preview">
+                        ${sub.file_url ? `<video id="video-${sub.id}" controls style="width: 100%; border-radius: 8px;">Loading video...</video>` : '📹 No video'}
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-approve" onclick="validateSubmission(${sub.id}, 'approve')">✓ Approve</button>
+                        <button class="btn btn-reject" onclick="validateSubmission(${sub.id}, 'reject')">✗ Reject</button>
+                    </div>
+                `;
+                container.appendChild(card);
+                
+                // Initialize map for this submission
+                if (sub.latitude && sub.longitude) {
+                    setTimeout(() => {
+                        const bbox = sub.area_bbox ? JSON.parse(sub.area_bbox) : null;
+                        initSubmissionMap(`map-pending-${sub.id}`, sub.latitude, sub.longitude, bbox);
+                    }, 100);
+                }
+                
+                // Load video with authentication
+                if (sub.file_url) {
+                    loadAuthenticatedVideo(sub.id, sub.file_url);
+                }
+            });
+        }
+        
+        // Load video with authentication token
+        async function loadAuthenticatedVideo(submissionId, videoUrl) {
+            try {
+                const response = await fetch(videoUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const objectUrl = URL.createObjectURL(blob);
+                    const videoElement = document.getElementById(`video-${submissionId}`);
+                    if (videoElement) {
+                        videoElement.src = objectUrl;
+                    }
+                } else {
+                    const videoElement = document.getElementById(`video-${submissionId}`);
+                    if (videoElement) {
+                        videoElement.outerHTML = '<p style="color: #dc3545;">⚠️ Could not load video</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading video:', error);
+            }
+        }
+        
+        // Validate submission
+        async function validateSubmission(submissionId, action) {
+            try {
+                const response = await fetch(`/validator/validate/${submissionId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: action })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showAlert(`✓ Submission ${action === 'approve' ? 'approved' : 'rejected'} successfully!`, 'success');
+                    loadPendingSubmissions();
+                    loadValidatedSubmissions();
+                } else {
+                    const error = await response.json();
+                    showAlert('Error: ' + (error.detail || 'Validation failed'), 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+        
+        // Trigger analysis
+        async function triggerAnalysis(submissionId) {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Analyzing...';
+            
+            try {
+                const response = await fetch(`/validator/send_for_analysis/${submissionId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showAlert(`✓ Analysis triggered! Job ID: ${data.job_id}`, 'success');
+                    setTimeout(() => loadValidatedSubmissions(), 2000);
+                } else {
+                    const error = await response.json();
+                    showAlert('Error: ' + (error.detail || 'Analysis failed'), 'error');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '🔬 Trigger Analysis';
+        }
+        
+        // Load validated submissions
+        async function loadValidatedSubmissions() {
+            try {
+                const response = await fetch('/validator/validated_submissions', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayValidatedSubmissions(data.submissions);
+                } else {
+                    document.getElementById('validated-submissions').innerHTML = '<p class="empty-state">Error loading validated submissions</p>';
+                }
+            } catch (error) {
+                document.getElementById('validated-submissions').innerHTML = '<p class="empty-state">Error: ' + error.message + '</p>';
+            }
+        }
+        
+        function displayValidatedSubmissions(submissions) {
+            const container = document.getElementById('validated-submissions');
+            
+            if (!submissions || submissions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>No Validated Submissions</h3><p>Approve submissions to see them here</p></div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            submissions.forEach(sub => {
+                const card = document.createElement('div');
+                card.className = 'submission-card';
+                
+                // Check if completed (analyzed)
+                const isCompleted = sub.status === 'completed';
+                const statusBadge = isCompleted ? '🔬 ANALYZED' : '✓ VALIDATED';
+                const statusColor = isCompleted ? '#28a745' : '#ffc107';
+                
+                let analysisInfo = '';
+                if (isCompleted && sub.analysis_run_at) {
+                    // Build soil moisture info if available
+                    let soilInfo = '';
+                    if (sub.soil_moisture_after !== null && sub.soil_moisture_after !== undefined) {
+                        soilInfo = `
+                            <p><strong>Soil Moisture Before:</strong> ${sub.soil_moisture_before?.toFixed(4) || 'N/A'}</p>
+                            <p><strong>Soil Moisture After:</strong> ${sub.soil_moisture_after?.toFixed(4) || 'N/A'}</p>
+                            <p><strong>Soil Regen Score:</strong> ${sub.soil_regen_score?.toFixed(4) || 'N/A'}</p>
+                            <p><strong>Soil Variable:</strong> ${sub.soil_variable || 'N/A'}</p>
+                        `;
+                    }
+                    
+                    analysisInfo = `
+                        <div style="background: #e8f5e9; padding: 12px; border-radius: 8px; margin-top: 10px;">
+                            <h4 style="margin: 0 0 8px 0; color: #2e7d32;">📊 Analysis Results</h4>
+                            <p><strong>NDVI Value:</strong> ${sub.ndvi_value?.toFixed(4) || 'N/A'}</p>
+                            <p><strong>Analyzed At:</strong> ${new Date(sub.analysis_run_at).toLocaleString()}</p>
+                            ${soilInfo}
+                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #c8e6c9;">
+                                <p style="font-size: 11px; color: #558b2f; margin: 4px 0;"><strong>🛰️ Data Sources (Verified Scientific APIs):</strong></p>
+                                <p style="font-size: 10px; color: #558b2f; margin: 2px 0;">• <strong>NDVI:</strong> Sentinel Hub - European Space Agency Sentinel-2 Satellite</p>
+                                <p style="font-size: 10px; color: #558b2f; margin: 2px 0;">• <strong>Soil:</strong> Open-Meteo ERA5 - ECMWF Weather Reanalysis Model</p>
+                                <p style="font-size: 10px; color: #558b2f; margin: 2px 0;">• <strong>Location:</strong> GPS ${sub.latitude?.toFixed(6)}, ${sub.longitude?.toFixed(6)}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <h3>Submission #${sub.id} <span style="color: ${statusColor}">${statusBadge}</span></h3>
+                    <div class="submission-info">
+                        <p><strong>Farmer:</strong> ${sub.farmer_id}</p>
+                        <p><strong>Job ID:</strong> ${sub.job_id}</p>
+                        <p><strong>Location:</strong> ${sub.latitude?.toFixed(4)}, ${sub.longitude?.toFixed(4)}</p>
+                        ${sub.area_hectares ? `<p><strong>Area:</strong> ${sub.area_hectares} hectares</p>` : ''}
+                        <p><strong>Validated By:</strong> ${sub.validator_id}</p>
+                        <p><strong>Validated At:</strong> ${new Date(sub.validated_at).toLocaleString()}</p>
+                    </div>
+                    <div style="margin: 15px 0;">
+                        <div id="map-validated-${sub.id}" style="height: 250px; width: 100%; border-radius: 8px; border: 2px solid #e0e0e0; margin-bottom: 10px;"></div>
+                        <div style="font-size: 12px; color: #666; text-align: center;">
+                            📍 ${sub.latitude?.toFixed(6)}, ${sub.longitude?.toFixed(6)}
+                            ${sub.area_hectares ? ` | 🟦 ${sub.area_hectares} ha area` : ''}
+                        </div>
+                    </div>
+                    <div class="video-preview">
+                        ${sub.file_url ? `<video id="video-validated-${sub.id}" controls style="width: 100%; border-radius: 8px;">Loading video...</video>` : '📹 No video'}
+                    </div>
+                    ${analysisInfo}
+                    ${!isCompleted ? `<button class="btn btn-analyze" onclick="triggerAnalysis(${sub.id})">🔬 Trigger Analysis</button>` : `
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <p style="color: #28a745; flex: 1;">✓ Analysis Complete</p>
+                            <button class="btn" style="background: #1976d2;" onclick="generateReport(${sub.id})">📄 Generate Report</button>
+                        </div>
+                    `}
+                `;
+                container.appendChild(card);
+                
+                // Initialize map for this submission
+                if (sub.latitude && sub.longitude) {
+                    setTimeout(() => {
+                        const bbox = sub.area_bbox ? JSON.parse(sub.area_bbox) : null;
+                        initSubmissionMap(`map-validated-${sub.id}`, sub.latitude, sub.longitude, bbox);
+                    }, 100);
+                }
+                
+                // Load video with authentication
+                if (sub.file_url) {
+                    loadAuthenticatedVideo(`validated-${sub.id}`, sub.file_url);
+                }
+            });
+        }
+        
+        // Generate report
+        async function generateReport(submissionId) {
+            try {
+                // Open report in new tab
+                const reportUrl = `/validator/generate_report/${submissionId}`;
+                const reportWindow = window.open('', '_blank');
+                
+                // Fetch report HTML with authentication
+                const response = await fetch(reportUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const htmlContent = await response.text();
+                    reportWindow.document.write(htmlContent);
+                    reportWindow.document.close();
+                    showAlert('✓ Report generated successfully! Check the new tab.', 'success');
+                } else {
+                    const error = await response.json();
+                    showAlert('Error: ' + (error.detail || 'Failed to generate report'), 'error');
+                    reportWindow.close();
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+        
+        // Initial load
+        loadPendingSubmissions();
+        loadValidatedSubmissions();
+        
+        // Refresh every 15 seconds
+        setInterval(() => {
+            loadPendingSubmissions();
+            loadValidatedSubmissions();
+        }, 15000);
+    </script>
+</body>
+</html>

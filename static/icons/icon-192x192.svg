@@ -1,0 +1,24 @@
+<svg width="192" height="192" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="192" height="192" fill="#228B22"/>
+  
+  <!-- Land/Seedling Icon -->
+  <g transform="translate(96, 96)">
+    <!-- Leaf -->
+    <ellipse cx="-15" cy="-20" rx="25" ry="35" fill="#90EE90" transform="rotate(-30 -15 -20)"/>
+    <ellipse cx="15" cy="-20" rx="25" ry="35" fill="#90EE90" transform="rotate(30 15 -20)"/>
+    
+    <!-- Stem -->
+    <rect x="-3" y="-10" width="6" height="40" fill="#8B4513"/>
+    
+    <!-- Soil/Ground -->
+    <ellipse cx="0" cy="35" rx="50" ry="15" fill="#8B7355"/>
+    
+    <!-- GPS Pin -->
+    <circle cx="40" cy="-40" r="18" fill="#FF6347"/>
+    <circle cx="40" cy="-40" r="8" fill="white"/>
+  </g>
+  
+  <!-- Text -->
+  <text x="96" y="170" font-family="Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="white">DMRV</text>
+</svg>

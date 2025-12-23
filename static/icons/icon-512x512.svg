@@ -1,0 +1,29 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#228B22"/>
+  
+  <!-- Land/Seedling Icon -->
+  <g transform="translate(256, 256)">
+    <!-- Leaves -->
+    <ellipse cx="-40" cy="-60" rx="70" ry="95" fill="#90EE90" transform="rotate(-30 -40 -60)"/>
+    <ellipse cx="40" cy="-60" rx="70" ry="95" fill="#90EE90" transform="rotate(30 40 -60)"/>
+    <ellipse cx="-50" cy="-40" rx="60" ry="80" fill="#7CFC00" transform="rotate(-40 -50 -40)"/>
+    <ellipse cx="50" cy="-40" rx="60" ry="80" fill="#7CFC00" transform="rotate(40 50 -40)"/>
+    
+    <!-- Stem -->
+    <rect x="-8" y="-30" width="16" height="110" fill="#8B4513" rx="4"/>
+    
+    <!-- Soil/Ground -->
+    <ellipse cx="0" cy="95" rx="140" ry="40" fill="#8B7355"/>
+    <ellipse cx="0" cy="85" rx="120" ry="30" fill="#A0826D"/>
+    
+    <!-- GPS Pin -->
+    <circle cx="110" cy="-110" r="50" fill="#FF6347"/>
+    <circle cx="110" cy="-110" r="22" fill="white"/>
+    <circle cx="110" cy="-110" r="12" fill="#FF6347"/>
+  </g>
+  
+  <!-- Text -->
+  <text x="256" y="460" font-family="Arial, sans-serif" font-size="56" font-weight="bold" text-anchor="middle" fill="white">DMRV</text>
+  <text x="256" y="495" font-family="Arial, sans-serif" font-size="24" text-anchor="middle" fill="#E0E0E0">Proof Capture</text>
+</svg>

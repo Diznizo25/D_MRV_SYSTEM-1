@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DMRV — Results</title>
+    <link rel="stylesheet" href="/static/styles.css?v=3">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>DMRV — Farmer Results</h1>
+      <p class="muted">Submission history and NDVI / soil regeneration trends.</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="card">
+          <label>Farmer ID</label>
+          <input id="farmer_id_input" type="text" placeholder="farmer123" />
+          <button id="load_btn">Load History</button>
+          <div id="meta"></div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="card">
+          <h3>NDVI & Soil Regeneration Trend</h3>
+          <canvas id="trend-chart"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Submissions</h3>
+          <div id="history-list"></div>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="/static/result.v1.js"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DMRV Layer 2 - MVP</title>
+</head>
+<body>
+    <h2>🌾 DMRV Layer 2 - Proof Submission Portal</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <label>Farmer ID:</label>
+        <input type="text" name="farmer_id" required><br><br>
+
+        <label>Upload Proof (Photo/Video):</label>
+        <input type="file" name="file" accept="image/*,video/*" required><br><br>
+
+        <!-- Hidden inputs filled by browser geolocation if available -->
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <button type="submit">Submit Proof</button>
+    </form>
+
+    <pre id="response"></pre>
+
+    <script>
+    // Try to get browser geolocation and populate hidden fields
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lon;
+        }, function(err) {
+            // user denied or error — leave fields empty
+            console.warn('Geolocation error', err);
+        }, {timeout: 5000});
+    }
+
+    document.getElementById("uploadForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const res = await fetch("/submit-proof/", {
+            method: "POST",
+            body: formData
+        });
+        const data = await res.json();
+        document.getElementById("response").innerText = JSON.stringify(data, null, 2);
+    };
+    </script>
+</body>
+</html>

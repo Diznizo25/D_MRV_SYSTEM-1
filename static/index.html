@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>🌾 DMRV — Proof Submission (Video)</title>
+    <link rel="stylesheet" href="/static/styles.css?v=3">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <header class="top">
+      <h1>🌾 DMRV — Proof Submission (Video)</h1>
+      <p class="muted">Record a short video, read the nonce aloud, and submit proof of regeneration.</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel capture">
+        <div class="card">
+          <label>Farmer ID</label>
+          <input id="farmer_id" type="text" placeholder="farmer123" />
+
+          <div class="row">
+            <label>Auto-capture coordinates</label>
+            <input id="auto_geo" type="checkbox" checked />
+          </div>
+
+          <div class="nonce-box" id="nonce-box">— nonce not generated —</div>
+
+          <div class="controls">
+            <button id="gen-nonce">Generate Nonce</button>
+            <button id="start-rec">Start recording</button>
+            <button id="stop-rec" disabled>Stop</button>
+            <button id="re-record" disabled>Re-record</button>
+
+            <!-- camera controls -->
+            <select id="camera-select" style="display:none"></select>
+            <button id="toggle-camera">Switch Camera</button>
+          </div>
+
+          <div class="row small">
+            <div>
+              <label>Client timestamp</label>
+              <input id="client_ts" type="text" readonly />
+            </div>
+            <div>
+              <label>Device signature</label>
+              <div id="device_sig">—</div>
+            </div>
+          </div>
+
+          <div class="video-area">
+            <video id="preview" autoplay muted playsinline></video>
+            <video id="playback" controls style="display:none"></video>
+          </div>
+
+          <div class="row">
+            <label>Latitude</label>
+            <input id="latitude" type="text" />
+            <label>Longitude</label>
+            <input id="longitude" type="text" />
+          </div>
+
+          <div class="submit-row">
+            <button id="submit-btn" disabled>Submit proof (async)</button>
+            <div id="status" class="muted">Ready</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel history">
+        <div class="card">
+          <h3>Past submissions</h3>
+          <div class="muted">Click a row to highlight in the chart and play the file.</div>
+          <div id="submissions-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>NDVI trend</h3>
+          <canvas id="ndvi-chart"></canvas>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Modal for viewing submission details -->
+    <div id="modal" class="modal" style="display:none">
+      <div class="modal-content card">
+        <button id="modal-close">Close</button>
+        <h3 id="modal-title">Submission</h3>
+        <video id="modal-video" controls style="width:100%"></video>
+        <div id="modal-meta"></div>
+      </div>
+    </div>
+
+    <!-- Spinner overlay -->
+    <div id="overlay" class="overlay" style="display:none">
+      <div class="spinner"></div>
+      <div class="overlay-text">Analyzing submission…</div>
+    </div>
+
+    <script type="module">
+      // Inline debug helper to ensure the page is loading the latest HTML.
+      console.log('index.html inline debug module loaded');
+      const dbg = document.createElement('div');
+      dbg.id = 'dmrv-debug';
+      dbg.style.cssText = 'position:fixed;right:8px;bottom:8px;background:#0b1620;color:#9fe6a0;padding:6px;border-radius:6px;font-size:12px;z-index:9999';
+      dbg.textContent = 'DMRV HTML v4 • ' + new Date().toISOString();
+      document.addEventListener('DOMContentLoaded', () => document.body.appendChild(dbg));
+    </script>
+    <script type="module" src="/static/script.v3.js?v=4"></script>
+  </body>
+</html>
+
+
+

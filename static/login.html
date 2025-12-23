@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMRV Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        
+        .alert.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+        
+        .role-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .role-info h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .role-info ul {
+            margin-left: 20px;
+        }
+        
+        .role-info li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>🌍 DMRV Portal</h1>
+            <p>Digital MRV System</p>
+        </div>
+        
+        <div id="alert" class="alert"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+            </div>
+            
+            <button type="submit" class="btn">Login</button>
+        </form>
+        
+        <div class="role-info">
+            <h4>Where are the NGO and Validator portals?</h4>
+            <ul>
+                <li>Log in with your assigned account. You'll be redirected to the correct portal automatically based on your role.</li>
+                <li>If you installed the app (PWA), it opens the NGO portal by default. Use Logout to switch accounts, or open the links below in your browser.</li>
+            </ul>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap: wrap;">
+                <a href="/static/ngo_portal.html" style="padding:8px 12px;background:#e8f5e9;border:1px solid #c8e6c9;border-radius:8px;color:#2e7d32;text-decoration:none;font-weight:600;">Open NGO Portal</a>
+                <a href="/static/validator_portal.html" style="padding:8px 12px;background:#e3f2fd;border:1px solid #bbdefb;border-radius:8px;color:#1565c0;text-decoration:none;font-weight:600;">Open Validator Portal</a>
+                <a href="/static/admin_portal.html" style="padding:8px 12px;background:#fff3e0;border:1px solid #ffe0b2;border-radius:8px;color:#ef6c00;text-decoration:none;font-weight:600;">Open Admin Portal</a>
+            </div>
+            <p style="text-align: center; margin: 20px 0; color: #666;">
+                Don't have an account? <a href="/static/signup.html" style="color: #667eea; font-weight: 600; text-decoration: none;">Sign up here</a>
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const alertDiv = document.getElementById('alert');
+        const usernameInput = document.getElementById('username');
+        
+        function showAlert(message, type) {
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert ' + type;
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Helper function to decode JWT and extract role
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+        
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = usernameInput.value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showAlert('Please enter both username and password', 'error');
+                return;
+            }
+            
+            try {
+                // Call login endpoint
+                const formData = new URLSearchParams();
+                formData.append('username', username);
+                formData.append('password', password);
+                
+                const response = await fetch('/token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Decode JWT to get role
+                    const payload = parseJwt(data.access_token);
+                    const role = payload ? payload.role : null;
+                    
+                    if (!role) {
+                        showAlert('Invalid token received', 'error');
+                        return;
+                    }
+                    
+                    // Store token and user info
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('username', username);
+                    localStorage.setItem('role', role);
+                    
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    // Redirect based on role
+                    setTimeout(() => {
+                        if (role === 'ngo') {
+                            window.location.href = '/static/ngo_portal.html';
+                        } else if (role === 'validator') {
+                            window.location.href = '/static/validator_portal.html';
+                        } else if (role === 'admin') {
+                            window.location.href = '/static/admin_portal.html';
+                        }
+                    }, 1000);
+                } else {
+                    const error = await response.json();
+                    showAlert('Login failed: ' + (error.detail || 'Invalid credentials'), 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Network error. Please try again.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

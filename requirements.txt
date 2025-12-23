@@ -1,0 +1,21 @@
+fastapi
+uvicorn
+python-multipart
+# JWT authentication for 3-role workflow
+python-jose[cryptography]
+bcrypt
+python-multipart
+# Optional but recommended for full functionality
+opencv-python-headless
+numpy
+exifread
+requests
+aiofiles
+# TIFF parsing for GeoTIFF NDVI fallback
+tifffile
+# Sentinel Hub Python package for robust Process/Statistics API usage
+sentinelhub
+# Optional provider SDKs for production integrations (install if you implement real providers)
+# sentinelhub
+# google-cloud-storage
+# earthengine-api
